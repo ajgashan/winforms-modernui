@@ -84,24 +84,7 @@ namespace MetroFramework.Controls
         [DefaultValue(MetroColorStyle.Default)]
         public MetroColorStyle Style
         {
-            get
-            {
-                if (DesignMode || metroStyle != MetroColorStyle.Default)
-                {
-                    return metroStyle;
-                }
-
-                if (StyleManager != null && metroStyle == MetroColorStyle.Default)
-                {
-                    return StyleManager.Style;
-                }
-                if (StyleManager == null && metroStyle == MetroColorStyle.Default)
-                {
-                    return MetroDefaults.Style;
-                }
-
-                return metroStyle;
-            }
+            get { return MetroControlHelper.ResolveStyle(metroStyle, StyleManager, DesignMode); }
             set { metroStyle = value; }
         }
 
@@ -110,24 +93,7 @@ namespace MetroFramework.Controls
         [DefaultValue(MetroThemeStyle.Default)]
         public MetroThemeStyle Theme
         {
-            get
-            {
-                if (DesignMode || metroTheme != MetroThemeStyle.Default)
-                {
-                    return metroTheme;
-                }
-
-                if (StyleManager != null && metroTheme == MetroThemeStyle.Default)
-                {
-                    return StyleManager.Theme;
-                }
-                if (StyleManager == null && metroTheme == MetroThemeStyle.Default)
-                {
-                    return MetroDefaults.Theme;
-                }
-
-                return metroTheme;
-            }
+            get { return MetroControlHelper.ResolveTheme(metroTheme, StyleManager, DesignMode); }
             set { metroTheme = value; }
         }
 
