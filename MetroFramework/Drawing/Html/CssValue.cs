@@ -443,8 +443,9 @@ namespace MetroFramework.Drawing.Html
                     return null;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine(ex.Message, "MetroFramework");
                 return new Bitmap(50, 50); //TODO: Return error image
             }
         }
@@ -491,8 +492,9 @@ namespace MetroFramework.Drawing.Html
                     return string.Empty;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine(ex.Message, "MetroFramework");
                 return string.Empty;
             }
         }

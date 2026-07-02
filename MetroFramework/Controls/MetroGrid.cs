@@ -1,3 +1,4 @@
+using System.Diagnostics;
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -307,7 +308,10 @@ namespace MetroFramework.Controls
                 {
                     _grid.HorizontalScrollingOffset = _scrollbar.Value;
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex.Message, "MetroFramework");
+                }
             }
             else
             {

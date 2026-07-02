@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Media;
 using System.Text;
@@ -148,14 +149,18 @@ namespace MetroFramework
                     while (!_asyncresult.IsCompleted)
                     { Thread.Sleep(1); Application.DoEvents(); }
                 }
-                catch 
+                catch (Exception ex)
                 {
+                    Debug.WriteLine(ex.Message, "MetroFramework");
                     _cancelled = true;
 
                     if (!_asyncresult.IsCompleted)
                     {
                         try { _asyncresult = null; }
-                        catch { }
+                        catch (Exception innerEx)
+                        {
+                            Debug.WriteLine(innerEx.Message, "MetroFramework");
+                        }
                     }
 
                     _delegate = null;

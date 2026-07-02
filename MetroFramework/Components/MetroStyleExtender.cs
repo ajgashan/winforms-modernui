@@ -108,13 +108,19 @@ namespace MetroFramework.Components
                     {
                         ctrl.BackColor = backColor;
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine(ex.Message, "MetroFramework");
+                    }
 
                     try
                     {
                         ctrl.ForeColor = foreColor;
                     }
-                    catch { }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine(ex.Message, "MetroFramework");
+                    }
                 }
             }
         }
