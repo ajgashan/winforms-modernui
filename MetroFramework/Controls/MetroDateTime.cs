@@ -51,24 +51,7 @@ namespace MetroFramework.Controls
         [DefaultValue(MetroColorStyle.Default)]
         public MetroColorStyle Style
         {
-            get
-            {
-                if (DesignMode || metroStyle != MetroColorStyle.Default)
-                {
-                    return metroStyle;
-                }
-
-                if (StyleManager != null && metroStyle == MetroColorStyle.Default)
-                {
-                    return StyleManager.Style;
-                }
-                if (StyleManager == null && metroStyle == MetroColorStyle.Default)
-                {
-                    return MetroDefaults.Style;
-                }
-
-                return metroStyle;
-            }
+            get { return MetroControlHelper.ResolveStyle(metroStyle, StyleManager, DesignMode); }
             set { metroStyle = value; }
         }
 
@@ -77,24 +60,7 @@ namespace MetroFramework.Controls
         [DefaultValue(MetroThemeStyle.Default)]
         public MetroThemeStyle Theme
         {
-            get
-            {
-                if (DesignMode || metroTheme != MetroThemeStyle.Default)
-                {
-                    return metroTheme;
-                }
-
-                if (StyleManager != null && metroTheme == MetroThemeStyle.Default)
-                {
-                    return StyleManager.Theme;
-                }
-                if (StyleManager == null && metroTheme == MetroThemeStyle.Default)
-                {
-                    return MetroDefaults.Theme;
-                }
-
-                return metroTheme;
-            }
+            get { return MetroControlHelper.ResolveTheme(metroTheme, StyleManager, DesignMode); }
             set { metroTheme = value; }
         }
 
@@ -196,9 +162,7 @@ namespace MetroFramework.Controls
             }
         }
 
-        private bool isHovered = false;
-        private bool isPressed = false;
-        private bool isFocused = false;
+        private MetroControlState controlState = new MetroControlState();
 
         #endregion
 
@@ -266,12 +230,12 @@ namespace MetroFramework.Controls
 
             Color borderColor, foreColor;
 
-            if (isHovered && !isPressed && Enabled)
+            if (controlState.IsHovered && !controlState.IsPressed && Enabled)
             {
                 foreColor = MetroPaint.ForeColor.ComboBox.Hover(Theme);
                 borderColor = MetroPaint.GetStyleColor(Style);
             }
-            else if (isHovered && isPressed && Enabled)
+            else if (controlState.IsHovered && controlState.IsPressed && Enabled)
             {
                 foreColor = MetroPaint.ForeColor.ComboBox.Press(Theme);
                 borderColor = MetroPaint.GetStyleColor(Style);
@@ -333,7 +297,7 @@ namespace MetroFramework.Controls
 
             OnCustomPaintForeground(new MetroPaintEventArgs(Color.Empty, foreColor, e.Graphics));
 
-            if (displayFocusRectangle && isFocused)
+            if (displayFocusRectangle && controlState.IsFocused)
                 ControlPaint.DrawFocusRectangle(e.Graphics, ClientRectangle);
         }
 
@@ -349,39 +313,25 @@ namespace MetroFramework.Controls
 
         protected override void OnGotFocus(EventArgs e)
         {
-            isFocused = true;
-            isHovered = true;
-            Invalidate();
-
+            controlState.OnGotFocus(this);
             base.OnGotFocus(e);
         }
 
         protected override void OnLostFocus(EventArgs e)
         {
-            isFocused = false;
-            isHovered = false;
-            isPressed = false;
-            Invalidate();
-
+            controlState.OnLostFocus(this);
             base.OnLostFocus(e);
         }
 
         protected override void OnEnter(EventArgs e)
         {
-            isFocused = true;
-            isHovered = true;
-            Invalidate();
-
+            controlState.OnEnter(this);
             base.OnEnter(e);
         }
 
         protected override void OnLeave(EventArgs e)
         {
-            isFocused = false;
-            isHovered = false;
-            isPressed = false;
-            Invalidate();
-
+            controlState.OnLeave(this);
             base.OnLeave(e);
         }
 
@@ -391,22 +341,13 @@ namespace MetroFramework.Controls
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Space)
-            {
-                isHovered = true;
-                isPressed = true;
-                Invalidate();
-            }
-
+            controlState.OnKeyDown(this, e);
             base.OnKeyDown(e);
         }
 
         protected override void OnKeyUp(KeyEventArgs e)
         {
-            //isHovered = false;
-            //isPressed = false;
-            Invalidate();
-
+            controlState.OnKeyUp(this);
             base.OnKeyUp(e);
         }
 
@@ -416,36 +357,25 @@ namespace MetroFramework.Controls
 
         protected override void OnMouseEnter(EventArgs e)
         {
-            isHovered = true;
-            Invalidate();
-
+            controlState.OnMouseEnter(this);
             base.OnMouseEnter(e);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
-            if (e.Button == MouseButtons.Left)
-            {
-                isPressed = true;
-                Invalidate();
-            }
-
+            controlState.OnMouseDown(this, e);
             base.OnMouseDown(e);
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
-            isPressed = false;
-            Invalidate();
-
+            controlState.OnMouseUp(this);
             base.OnMouseUp(e);
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
-            if (!isFocused) isHovered = false;
-            Invalidate();
-
+            controlState.OnMouseLeave(this);
             base.OnMouseLeave(e);
         }
 
