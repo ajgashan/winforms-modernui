@@ -373,30 +373,24 @@ namespace MetroFramework.Drawing.Html
         /// <returns>One of the following possible objects: FileInfo, MethodInfo, PropertyInfo</returns>
         private static object DetectSource(string path)
         {
-            if (path.StartsWith("method:", StringComparison.CurrentCultureIgnoreCase))
-            {
-                string methodName = string.Empty;
-                Type t = GetTypeInfo(path.Substring(7), ref methodName); if (t == null) return null;
-                MethodInfo method = t.GetMethod(methodName);
+            if (string.IsNullOrEmpty(path))
+                return null;
 
-                if (!method.IsStatic || method.GetParameters().Length > 0)
+            if (path.StartsWith("method:", StringComparison.CurrentCultureIgnoreCase) ||
+                path.StartsWith("property:", StringComparison.CurrentCultureIgnoreCase))
+            {
+                return null;
+            }
+
+            if (Uri.IsWellFormedUriString(path, UriKind.Absolute))
+            {
+                Uri uri = new Uri(path);
+                string scheme = uri.Scheme.ToLowerInvariant();
+                if (scheme == "http" || scheme == "https" || scheme == "file")
                 {
-                    return null;
+                    return uri;
                 }
-
-                return method;
-            }
-            else if (path.StartsWith("property:", StringComparison.CurrentCultureIgnoreCase))
-            {
-                string propName = string.Empty;
-                Type t = GetTypeInfo(path.Substring(9), ref propName); if (t == null) return null;
-                PropertyInfo prop = t.GetProperty(propName);
-
-                return prop;
-            }
-            else if (Uri.IsWellFormedUriString(path, UriKind.RelativeOrAbsolute))
-            {
-                return new Uri(path);
+                return null;
             }
             else
             {
@@ -468,11 +462,10 @@ namespace MetroFramework.Drawing.Html
                 {
                     if (!finfo.Exists) return null;
 
-                    StreamReader sr = new StreamReader(finfo.FullName);
-                    string result = sr.ReadToEnd();
-                    sr.Dispose();
-
-                    return result;
+                    using (StreamReader sr = new StreamReader(finfo.FullName))
+                    {
+                        return sr.ReadToEnd();
+                    }
                 }
                 else if (prop != null)
                 {
@@ -503,33 +496,28 @@ namespace MetroFramework.Drawing.Html
         /// <param name="href"></param>
         public static void GoLink(string href)
         {
-            object source = DetectSource(href);
+            if (string.IsNullOrEmpty(href))
+                return;
 
-            FileInfo finfo = source as FileInfo;
-            PropertyInfo prop = source as PropertyInfo;
-            MethodInfo method = source as MethodInfo;
-            Uri uri = source as Uri;
+            Uri parsedUri;
+            if (Uri.TryCreate(href, UriKind.Absolute, out parsedUri))
+            {
+                string scheme = parsedUri.Scheme.ToLowerInvariant();
+                if (scheme != "http" && scheme != "https" && scheme != "mailto")
+                    return;
+            }
+            else
+            {
+                return;
+            }
 
             try
             {
-                if (finfo != null || uri != null)
-                {
-                    ProcessStartInfo nfo = new ProcessStartInfo(href);
-                    nfo.UseShellExecute = true;
-
-                    Process.Start(nfo);
-
-                }
-                else if (method != null)
-                {
-                    method.Invoke(null, null);
-                }
-                else
-                {
-                    //Nothing to do.
-                }
+                ProcessStartInfo nfo = new ProcessStartInfo(href);
+                nfo.UseShellExecute = true;
+                Process.Start(nfo);
             }
-            catch
+            catch (Exception)
             {
                 throw;
             }
