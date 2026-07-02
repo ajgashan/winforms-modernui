@@ -22,6 +22,7 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 using System;
+using System.Diagnostics;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
@@ -296,8 +297,9 @@ namespace MetroFramework.Controls
 
                 OnCustomPaintBackground(new MetroPaintEventArgs(backColor, Color.Empty, e.Graphics));
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine(ex.Message, "MetroFramework");
                 Invalidate();
             }
         }
@@ -314,8 +316,9 @@ namespace MetroFramework.Controls
                 OnCustomPaint(new MetroPaintEventArgs(Color.Empty, Color.Empty, e.Graphics));
                 OnPaintForeground(e);
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine(ex.Message, "MetroFramework");
                 Invalidate();
             }
         }

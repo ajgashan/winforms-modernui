@@ -208,8 +208,7 @@ namespace MetroFramework
             }
             catch (Exception ex)
             {
-                // ignore
-                Debug.WriteLine(ex.Message, "MetroFonts");
+                Debug.WriteLine("Failed to load custom font resolver: " + ex.Message, "MetroFonts");
             }
             FontResolver = new DefaultFontResolver();
         }

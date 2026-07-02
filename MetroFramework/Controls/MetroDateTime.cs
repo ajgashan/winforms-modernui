@@ -1,3 +1,4 @@
+using System.Diagnostics;
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -236,8 +237,9 @@ namespace MetroFramework.Controls
 
                 OnCustomPaintBackground(new MetroPaintEventArgs(backColor, Color.Empty, e.Graphics));
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine(ex.Message, "MetroFramework");
                 Invalidate();
             }
         }
@@ -254,8 +256,9 @@ namespace MetroFramework.Controls
                 OnCustomPaint(new MetroPaintEventArgs(Color.Empty, Color.Empty, e.Graphics));
                 OnPaintForeground(e);
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine(ex.Message, "MetroFramework");
                 Invalidate();
             }
         }
